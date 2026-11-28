@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { apiGet,apiPost } from "../api/client";
 import { useLLP } from "../context/LLPContext";
 import { formatDate } from "../utils/format";
+import { summarizeBankTransactions } from "../utils/bankTransactionSummary.js";
 
 const card={background:"var(--card)",border:"1px solid var(--border)",borderRadius:"var(--radius)",padding:"1.1rem"};
 const label={display:"block",fontSize:".72rem",color:"var(--muted)",marginBottom:".3rem"};
@@ -39,15 +40,7 @@ export default function Transactions(){
   return true;
  }).sort((a,b)=>String(b.Date||"").localeCompare(String(a.Date||""))),[rows,bank,from,to,type,search]);
 
- const summary=useMemo(()=>{
-  const x=[...filtered].sort((a,b)=>String(a.Date||"").localeCompare(String(b.Date||"")));
-  return {
-   opening:x.length?num(x[0].OpeningBalance):num(acct?.OpeningBalance),
-   receipts:x.reduce((s,r)=>s+num(r.AmountIn),0),
-   payments:x.reduce((s,r)=>s+num(r.AmountOut),0),
-   closing:x.length?num(x[x.length-1].ClosingBalance):num(acct?.CurrentBalance)
-  };
- },[filtered,acct]);
+ const summary=useMemo(()=>summarizeBankTransactions(filtered,acct),[filtered,acct]);
 
  function add(){
   setEditing(false);setForm({...empty,Date:new Date().toISOString().slice(0,10),BankAccountID:bank!=="__ALL__"?bank:""});setOpen(true)
